@@ -684,8 +684,10 @@
     # GitHub: https://github.com/RasmussenLab/vamb
     # Docs: https://vamb.readthedocs.io/en/latest/
     s=vamb
-    conda create -y -n ${s} -c conda-forge -c bioconda python=3.11 vamb strobealign minimap2 samtools
+    conda create -y -n ${s} -c conda-forge -c bioconda python=3.11 pip strobealign minimap2 samtools
     conda activate ${s}
+    # VAMB recommends pip; the current Bioconda package is outdated.
+    python -m pip install vamb==5.0.4
     vamb --version
     # Optional: download VAMB helper script for strobealign abundance merging
     # 可选：下载VAMB辅助脚本用于strobealign丰度合并
