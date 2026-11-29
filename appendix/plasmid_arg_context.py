@@ -12,8 +12,30 @@ def read_tsv(path):
         return list(csv.DictReader(lines, delimiter="\t"))
 
 
-def read_mobileog(path):
-    """Read mobileOG-db DIAMOND outfmt with Prodigal coordinate-bearing query titles."""
+def read_fasta_ids(path):
+    """Read FASTA identifiers, preserving underscores and numeric suffixes."""
+    identifiers = set()
+    with open(path, "r", encoding="utf-8-sig") as handle:
+        for line in handle:
+            if line.startswith(">"):
+                identifier = line[1:].strip().split()
+                if identifier:
+                    identifiers.add(identifier[0])
+    return identifiers
+
+
+def contig_from_prodigal_id(protein_id, contig_ids):
+    """Remove Prodigal's terminal ORF number using known assembly IDs."""
+    separators = [index for index, char in enumerate(protein_id) if char == "_"]
+    for index in reversed(separators):
+        suffix = protein_id[index + 1:]
+        if suffix.isdigit() and protein_id[:index] in contig_ids:
+            return protein_id[:index]
+    return ""
+
+
+def read_mobileog(path, contig_ids):
+    """Read mobileOG-db DIAMOND output and map Prodigal query titles to FASTA IDs."""
     rows = []
     with open(path, "r", newline="", encoding="utf-8-sig") as handle:
         for fields in csv.reader(handle, delimiter="\t"):
@@ -26,8 +48,10 @@ def read_mobileog(path):
             query_parts = query_title.split(" # ")
             if len(subject_parts) < 7 or len(query_parts) < 4:
                 continue
-            protein_id = query_parts[0].strip()
-            contig = protein_id.rsplit("_", 1)[0]
+            protein_id = query_parts[0].strip().split()[0]
+            contig = contig_from_prodigal_id(protein_id, contig_ids)
+            if not contig:
+                sys.exit("Could not map Prodigal query ID '{}' to an assembly FASTA ID.".format(protein_id))
             rows.append({
                 "specific_contig": contig,
                 "start": query_parts[1].strip(),
@@ -66,6 +90,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="Report RGI ARGs with mobileOG hits on the same contig within a distance window."
     )
+    parser.add_argument("--assembly", required=True, help="Input assembly FASTA used for Prodigal")
     parser.add_argument("--rgi", required=True, help="RGI contig-level TSV")
     parser.add_argument("--mobileog", required=True, help="mobileOG-db DIAMOND tabular hits (11-column output)")
     parser.add_argument("--plasmid-summary", required=True, help="geNomad plasmid summary TSV")
@@ -74,8 +99,9 @@ def main():
                         help="Maximum intergenic distance in bp (default: 10000)")
     args = parser.parse_args()
 
+    contig_ids = read_fasta_ids(args.assembly)
     rgi_rows = read_tsv(args.rgi)
-    mge_rows = read_mobileog(args.mobileog)
+    mge_rows = read_mobileog(args.mobileog, contig_ids)
     plasmid_rows = read_tsv(args.plasmid_summary)
 
     if rgi_rows and not {"Contig", "Start", "Stop"}.issubset(rgi_rows[0]):

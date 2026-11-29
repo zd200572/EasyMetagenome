@@ -1001,6 +1001,7 @@
     # Link RGI and mobileOG hits by contig and report MGE hits within 10 kb of each ARG.
     # The 10 kb window is a screening parameter, not proof of physical transfer.
     python appendix/plasmid_arg_context.py \
+      --assembly temp/plasmid_arg_context/assembly.fasta \
       --rgi result/card/contigs.txt \
       --mobileog temp/plasmid_arg_context/mobileog/mobileOG_hits.tsv \
       --plasmid-summary temp/plasmid_arg_context/genomad/assembly_summary/assembly_plasmid_summary.tsv \

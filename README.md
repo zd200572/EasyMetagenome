@@ -50,9 +50,9 @@ The process from raw data to species and functional composition tables can be di
     3.  statplot\_example
         The statplot\_example folder contains two examples of visualizing metagenomic analysis results
         statplot\_example文件夹包含宏基因组分析结果可视化两个案例  
-    4.  plasmid_arg_context.py
-        Optional helper to link RGI ARG calls with nearby mobileOG-db hits and geNomad plasmid scores
-        可选脚本：关联RGI耐药基因、附近mobileOG-db命中及geNomad质粒分数
+    4.  3PlasmidARG.sh and plasmid_arg_context.py
+        Optional post-assembly plasmid/ARG/MGE neighborhood analysis; does not alter binning inputs
+        可选组装后质粒/ARG/MGE邻域分析；不改变分箱输入
 
 *   0Install.sh
     Software and database installation pipeline
@@ -222,7 +222,8 @@ The process from raw data to species and functional composition tables can be di
     1.  eggNOG基因注释 eggNOG gene annotation(COG/KEGG/CAZy)
     2.  CAZy碳水化合物酶 CAZy Carbohydrate Enzymes
     3.  CARD耐药基因 CARD resistance gene
-*   3.4 Kraken2基因物种注释 Species gene annotation using Kraken2&#x20;
+*   3.4 (可选)质粒、ARG与移动元件邻域筛查 Optional plasmid, ARG and mobile-element neighborhood analysis
+*   3.5 Kraken2基因物种注释 Species gene annotation using Kraken2&#x20;
 
 ### 四、分箱挖掘单菌基因组 4. Binning and mining of single bacterial genomes
 
