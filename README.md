@@ -13,11 +13,11 @@ Bai, Defeng, **Tong Chen**, ..., **Yong‐Xin Liu**. 2025. “EasyMetagenome: A 
 
 **Figure 1. EasyMetagenome Pipeline from raw data to taxonomic & functional table for analyzing metagenomic sequencing.**
 
-The process from raw data to species and functional composition tables can be divided into four steps: 1. Data preprocessing, including pre-analysis preparation (installing software and database, setting environmental variables and checking metadata and sequence files), Fastp quality control and Kneaddata host removal. 2. Read-based analysis (HUMAnN3+MetaPhlAn4+Kraken2), including preparation of HUMAnN input files, calculation of species and functional composition by HUMAnN, arrangement of species composition tables, functional composition analysis, GraPhlAn map drawing, LEfSe differential analysis of species and Kraken2+Bracken species annotation and abundance estimation. 3. Assembly analysis, including assembly, gene prediction/de-redundancy and quantification, functional gene annotation and Kraken2 gene species annotation. 4. Binning and mining of single bacterial genomes, including MetaWRAP mixed sample binning, dRep de-redundant species/strain genome sets, CoverM genome quantification, GTDB-tk species annotation and evolutionary tree.
+The process from raw data to species and functional composition tables can be divided into four steps: 1. Data preprocessing, including pre-analysis preparation (installing software and database, setting environmental variables and checking metadata and sequence files), Fastp quality control and Kneaddata host removal. 2. Read-based analysis (HUMAnN3+MetaPhlAn4+Kraken2), including preparation of HUMAnN input files, calculation of species and functional composition by HUMAnN, arrangement of species composition tables, functional composition analysis, GraPhlAn map drawing, LEfSe differential analysis of species and Kraken2+Bracken species annotation and abundance estimation. 3. Assembly analysis, including assembly, gene prediction/de-redundancy and quantification, functional gene annotation and Kraken2 gene species annotation; an optional geNomad + RGI/CARD + mobileOG-db module screens plasmid candidates and ARG/MGE neighborhoods without changing binning inputs. 4. Binning and mining of single bacterial genomes, including MetaWRAP mixed sample binning, dRep de-redundant species/strain genome sets, CoverM genome quantification, GTDB-tk species annotation and evolutionary tree.
 
 **图1. 易宏基因组的工作流程：分析宏基因组测序从原始数据到物种和功能组成表.**
 
-从原始数据到物种和功能组成表可分为四步进行：1.数据的预处理,包括分析前准备工作(安装软件和数据库、环境变量设置和元数据和序列文件检查)、Fastp质量控制和Kneaddata去宿主。2.基于读长分析(HUMAnN4+MetaPhlAn4+Kraken2), 包括准备HUMAnN输入文件、HUMAnN计算物种和功能组成、物种组成表整理、功能组成分析、GraPhlAn图绘制、LEfSe差异分析物种和Kraken2+Bracken物种注释和丰度估计。3.组装分析，包括组装、基因预测/去冗余和定量、功能基因注释和Kraken2基因物种注释。4.分箱挖掘单菌基因组，包括MetaWRAP混合样本分箱、dRep去冗余种/株基因组集、CoverM基因组定量、GTDB-tk物种注释和进化树
+从原始数据到物种和功能组成表可分为四步进行：1.数据的预处理,包括分析前准备工作(安装软件和数据库、环境变量设置和元数据和序列文件检查)、Fastp质量控制和Kneaddata去宿主。2.基于读长分析(HUMAnN4+MetaPhlAn4+Kraken2), 包括准备HUMAnN输入文件、HUMAnN计算物种和功能组成、物种组成表整理、功能组成分析、GraPhlAn图绘制、LEfSe差异分析物种和Kraken2+Bracken物种注释和丰度估计。3.组装分析，包括组装、基因预测/去冗余和定量、功能基因注释和Kraken2基因物种注释；可选geNomad + RGI/CARD + mobileOG-db质粒及ARG/MGE邻域筛查，不改变分箱输入。4.分箱挖掘单菌基因组，包括MetaWRAP混合样本分箱、dRep去冗余种/株基因组集、CoverM基因组定量、GTDB-tk物种注释和进化树
 
 ## Table of contents (目录)
 
@@ -50,6 +50,9 @@ The process from raw data to species and functional composition tables can be di
     3.  statplot\_example
         The statplot\_example folder contains two examples of visualizing metagenomic analysis results
         statplot\_example文件夹包含宏基因组分析结果可视化两个案例  
+    4.  plasmid_arg_context.py
+        Optional helper to link RGI ARG calls with nearby mobileOG-db hits and geNomad plasmid scores
+        可选脚本：关联RGI耐药基因、附近mobileOG-db命中及geNomad质粒分数
 
 *   0Install.sh
     Software and database installation pipeline

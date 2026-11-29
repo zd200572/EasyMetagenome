@@ -571,7 +571,30 @@
     rgi card_annotation -i card.json
     mv card_database_v4.0.1_all.fasta card.fasta
     rgi load -i card.json --card_annotation card.fasta
-    
+
+## Optional plasmid/MGE analysis tools (可选质粒和移动元件分析工具)
+
+    # geNomad official docs: https://portal.nersc.gov/genomad/
+    # Create an isolated environment (建立独立环境)
+    conda create -y -n genomad -c conda-forge -c bioconda genomad
+    conda activate genomad
+    genomad --help
+    mkdir -p ${db}/genomad && cd ${db}/genomad
+    genomad download-database .
+    # Default database location: ${db}/genomad/genomad_db
+    conda deactivate
+
+    # mobileOG-db protein-family search; the v2.0 database is a pre-release.
+    # https://github.com/clb21565/mobileOG-db
+    # Keep DIAMOND and Prodigal in a separate environment from RGI and assembly tools.
+    conda create -y -n mobileog -c conda-forge -c bioconda python=3.11 prodigal diamond
+    conda activate mobileog
+    mkdir -p ${db}/mobileOG && cd ${db}/mobileOG
+    # Database FASTA linked by the upstream v2.0 run script; check for newer releases.
+    wget -c https://zenodo.org/records/14725479/files/mobileOGdb_90-2.0.fasta
+    diamond makedb --in mobileOGdb_90-2.0.fasta -d mobileOGdb_90-2.0
+    conda deactivate
+
 
 # 4. Binning (分箱挖掘单菌基因组)
 

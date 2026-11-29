@@ -965,7 +965,54 @@
       -o result/card/contigs
     head result/card/contigs.txt
 
-## 3.4 Kraken2 gene taxonomic annotation (基因物种注释)
+## 3.4 Optional plasmid, ARG and mobile-element neighborhood analysis (可选质粒、耐药基因及移动元件邻域分析)
+
+    # This module is independent of binning: it reads the assembly and existing RGI output only.
+    # It does not filter contigs or change the assembly / inputs used in Section 4.
+    # 本模块独立于分箱：仅读取组装和已有RGI结果，不过滤contig、不修改第4章分箱输入。
+    # Prerequisite: run the optional contig-level RGI command above to create result/card/contigs.txt.
+    mkdir -p temp/plasmid_arg_context/mobileog result/plasmid_arg_context
+    cp temp/megahit/final.contigs.fa temp/plasmid_arg_context/assembly.fasta
+
+    # geNomad plasmid/virus classification; calibration works best with >=1,000 input sequences.
+    # The database is installed separately at ${db}/genomad/genomad_db.
+    conda activate genomad
+    genomad end-to-end --cleanup --splits 8 --enable-score-calibration \
+      temp/plasmid_arg_context/assembly.fasta \
+      temp/plasmid_arg_context/genomad \
+      ${db}/genomad/genomad_db
+    conda deactivate
+    # Plasmid calls and scores:
+    # temp/plasmid_arg_context/genomad/assembly_summary/assembly_plasmid_summary.tsv
+    # Candidate plasmid sequences:
+    # temp/plasmid_arg_context/genomad/assembly_summary/assembly_plasmid.fna
+
+    # mobileOG-db protein-family search with Prodigal + DIAMOND.
+    # Query titles retain Prodigal coordinates; subject titles carry mobileOG class labels.
+    conda activate mobileog
+    prodigal -i temp/plasmid_arg_context/assembly.fasta -p meta \
+      -a temp/plasmid_arg_context/mobileog/assembly.faa \
+      -o temp/plasmid_arg_context/mobileog/assembly.gff
+    diamond blastp --query temp/plasmid_arg_context/mobileog/assembly.faa \
+      --db ${db}/mobileOG/mobileOGdb_90-2.0.dmnd \
+      --outfmt 6 stitle qtitle pident bitscore slen evalue qlen sstart send qstart qend \
+      --max-target-seqs 1 --evalue 1e-20 --query-cover 60 --id 60 \
+      --threads 8 --out temp/plasmid_arg_context/mobileog/mobileOG_hits.tsv
+    # Link RGI and mobileOG hits by contig and report MGE hits within 10 kb of each ARG.
+    # The 10 kb window is a screening parameter, not proof of physical transfer.
+    python appendix/plasmid_arg_context.py \
+      --rgi result/card/contigs.txt \
+      --mobileog temp/plasmid_arg_context/mobileog/mobileOG_hits.tsv \
+      --plasmid-summary temp/plasmid_arg_context/genomad/assembly_summary/assembly_plasmid_summary.tsv \
+      --out result/plasmid_arg_context/ARG_MGE_neighborhood.tsv \
+      --max-distance 10000
+    conda deactivate
+    # Output: result/plasmid_arg_context/ARG_MGE_neighborhood.tsv
+    # Rows link an RGI ARG call to mobileOG hits on the same contig; the table also includes
+    # geNomad plasmid score/FDR when that contig was classified as a plasmid candidate.
+    # Candidate calls are predictions, not proof of complete plasmids, host identity or transfer.
+
+## 3.5 Kraken2 gene taxonomic annotation (基因物种注释)
 
     # Generate report in default taxid output
     conda activate kraken2
